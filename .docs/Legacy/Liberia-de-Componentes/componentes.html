@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitectura de Componentes - Artisan Hearth</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 20px; background: #f9f9f9; }
+        header, section, article { background: #fff; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1, h2, h3 { color: #2c3e50; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        ul { padding-left: 20px; }
+        code { background: #eee; padding: 2px 5px; border-radius: 4px; font-family: monospace; }
+        pre { background: #272822; color: #f8f8f2; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER / PORTADA -->
+    <header>
+        <h1>Arquitectura de Componentes</h1>
+        <h2>Artisan Hearth: panel de gestión para una pizzería</h2>
+        <p><strong>Participantes:</strong> Elvis Benavidez Gutiérrez, Verónica Rosa Vasquez Garcia</p>
+    </header>
+
+    <!-- ÁRBOL DE COMPONENTES -->
+    <section id="arbol-componentes">
+        <h2>Árbol de Componentes</h2>
+        <p><strong>Página:</strong> (dashboard / ventas / inventario / personal / configuración)</p>
+        <ul>
+            <li><strong>Sidebar</strong> (copiado en cada página)
+                <ul>
+                    <li>Brand (logo "AH" + Artisan Hearth)</li>
+                    <li>SidebarNav &rarr; NavItem &times;5</li>
+                </ul>
+            </li>
+            <li><strong>PageHeader</strong>
+                <ul>
+                    <li>Título + subtítulo</li>
+                    <li>ShiftBadge (<em>"Turno Noche 18:00 - 00:00"</em>)</li>
+                    <li>ActionButtons (Exportar / Nuevo Platillo / Nuevo Ingrediente)</li>
+                </ul>
+            </li>
+            <li><strong>main</strong> (cambia según la vista)
+                <ul>
+                    <li><strong>Dashboard:</strong> KpiCard &times;4 &middot; PeakChart &middot; TopDishesTable &middot; SupplyTable &middot; StationCard &times;3 &rarr; StaffRow</li>
+                    <li><strong>Ventas:</strong> KpiCard &times;3 &middot; FilterTabs &middot; MenuTable &rarr; DishRow &middot; RecentOrdersTable</li>
+                    <li><strong>Inventario:</strong> KpiCard &times;3 &middot; FilterTabs &middot; StockTable &rarr; IngredientRow</li>
+                </ul>
+            </li>
+            <li><strong>Compartido:</strong> StatusBadge (Crítico / Moderado / Óptimo, Activo / Pausado)</li>
+        </ul>
+    </section>
+
+    <!-- COMPONENTES PRINCIPALES -->
+    <section id="componentes-principales">
+        <h2>Componentes Principales</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Componente</th>
+                    <th>Responsabilidad</th>
+                    <th>Datos que recibe</th>
+                    <th>Reutilización</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Sidebar / NavItem</strong></td>
+                    <td>Navegar entre las 5 secciones y marcar la activa</td>
+                    <td>Lista de enlaces y página actual</td>
+                    <td>Alta, pero copiado en cada archivo</td>
+                </tr>
+                <tr>
+                    <td><strong>KpiCard</strong></td>
+                    <td>Mostrar una métrica: título, valor y nota</td>
+                    <td>Título, valor, nota, ícono</td>
+                    <td>Alta: 10 usos en 3 vistas</td>
+                </tr>
+                <tr>
+                    <td><strong>DataTable + Row</strong></td>
+                    <td>Mostrar filas de platillos, órdenes o insumos</td>
+                    <td>Columnas y arreglo de filas</td>
+                    <td>Alta: 5 tablas casi iguales</td>
+                </tr>
+                <tr>
+                    <td><strong>StatusBadge</strong></td>
+                    <td>Mostrar el estado con color e ícono</td>
+                    <td>Texto del estado</td>
+                    <td>Alta: 3 vistas</td>
+                </tr>
+                <tr>
+                    <td><strong>FilterTabs</strong></td>
+                    <td>Filtrar la tabla por categoría</td>
+                    <td>Categorías y la activa</td>
+                    <td>Media: Ventas e Inventario</td>
+                </tr>
+                <tr>
+                    <td><strong>PeakChart</strong></td>
+                    <td>Barras de carga por hora (18:00 a 23:00)</td>
+                    <td>Arreglo hora / porcentaje</td>
+                    <td>Baja: solo Dashboard</td>
+                </tr>
+                <tr>
+                    <td><strong>StationCard + StaffRow</strong></td>
+                    <td>Carga por estación y acciones del personal</td>
+                    <td>Estación, porcentaje, personal</td>
+                    <td>Media</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- FLUJO BÁSICO ENTRE LAS TRES VISTAS -->
+    <section id="flujo-vistas">
+        <h2>Flujo Básico Entre Las Tres Vistas</h2>
+        <ul>
+            <li><strong>&rarr; De Dashboard a Ventas:</strong> Con el enlace del sidebar o con "Ver Todos" en Top Platillos.</li>
+            <li><strong>&rarr; De Dashboard a Inventario:</strong> Con el sidebar o con "Auto-Comprar Críticos", que actúa sobre los mismos insumos que muestra Inventario.</li>
+            <li><strong>&leftrightarrow; Entre Ventas e Inventario:</strong> El margen de cada platillo depende de sus insumos, pero hoy no hay un enlace directo entre ambas vistas.</li>
+            <li><strong>&#8801; Dentro de cada vista:</strong> Las FilterTabs filtran la tabla sin cambiar de página.</li>
+        </ul>
+    </section>
+
+    <!-- DUDA DE ARQUITECTURA -->
+    <section id="duda-arquitectura">
+        <h2>Duda de Arquitectura (Desincronización de Datos)</h2>
+        <p>Los insumos y los platillos aparecen en dos páginas y ya se han desincronizado:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Dato</th>
+                    <th>Dashboard</th>
+                    <th>Otra vista</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Queso mozzarella</strong></td>
+                    <td>Requerido: 35 kg</td>
+                    <td>Inventario, mínimo: 30 kg</td>
+                </tr>
+                <tr>
+                    <td><strong>Margherita Artisanal</strong></td>
+                    <td>342 órdenes de la semana</td>
+                    <td>Ventas: 342 unidades hoy</td>
+                </tr>
+            </tbody>
+        </table>
+        <p><em>¿Conviene guardar insumos y platillos en un solo archivo (data.js o data.json) que alimente las tablas de todas las páginas, o es exagerado para un proyecto sin backend donde puedo editar las tablas a mano?</em></p>
+    </section>
+
+    <!-- RESPUESTA A DANIELA: PRODUCTCARD -->
+    <section id="respuesta-productcard">
+        <h2>Respuesta a Daniela: ProductCard</h2>
+        <p>Hoy la tarjeta se copia 14 veces y lee nombre y precio del DOM al hacer clic. Si guardas los productos en un arreglo y una función crea cada tarjeta, corriges un precio en un solo lugar:</p>
+        <pre><code>const products = [
+  { id: 1, name: "Cheeseburger", price: 5.5, category: "hamburguesas", img: "img/burger.jpg" },
+  // ...13 más
+];
+
+function createProductCard({ id, name, price, img }) {
+  return `
+    &lt;article class="product-card"&gt;
+      &lt;img src="${img}" alt="${name}"&gt;
+      &lt;h3&gt;${name}&lt;/h3&gt;
+      &lt;p&gt;$${price.toFixed(2)}&lt;/p&gt;
+      &lt;button data-id="${id}"&gt;Agregar&lt;/button&gt;
+    &lt;/article&gt;
+  `;
+}</code></pre>
+        <p>El botón "Agregar" manda el id al carrito en vez de leer el DOM, y las 6 CategorySection se generan filtrando por category.</p>
+    </section>
+
+    <!-- RESPUESTA A DANIELA: NAVBAR, FOOTER Y FORMULARIOS -->
+    <section id="respuesta-navbar-footer">
+        <h2>Respuesta a Daniela: Navbar, Footer y Formularios</h2>
+        <ul>
+            <li><strong>Navbar y Footer:</strong> Como ya tienes <code>script.js</code> en las 4 páginas, las funciones <code>renderNavbar()</code> y <code>renderFooter()</code> llenan un contenedor vacío. Aprovecha para unificar las 2 versiones del footer en una con variante.</li>
+            <li><strong>Login y Registro:</strong> Combínalos en un solo <code>FormContainer</code> que reciba la lista de campos, porque son casi idénticos.</li>
+            <li><strong>Desventaja:</strong> Al renderizar con JS, el menú depende de que el script cargue. Para un proyecto pequeño me parece un costo razonable.</li>
+        </ul>
+    </section>
+
+</body>
+</html>

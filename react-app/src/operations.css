@@ -1,0 +1,157 @@
+.operation-line {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) minmax(120px, 1fr) minmax(140px, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.operation-line label,
+.report-filters label {
+  display: grid;
+  gap: 7px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.operation-line input,
+.operation-line select,
+.report-filters input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--stone-border);
+  border-radius: var(--radius-default);
+  color: var(--charcoal);
+  background: var(--surface-container);
+}
+
+.operations-actions,
+.report-export,
+.operation-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.purchase-list {
+  display: grid;
+  gap: 18px;
+}
+
+.supplier-supplies {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--stone-border);
+}
+
+.supplier-link-form {
+  grid-template-columns: minmax(180px, 2fr) minmax(140px, 1fr) minmax(140px, 1fr) auto;
+}
+
+.purchase-card {
+  padding: 16px;
+  border: 1px solid var(--stone-border);
+  border-radius: var(--radius-default);
+}
+
+.purchase-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.purchase-heading > div {
+  display: grid;
+  gap: 5px;
+}
+
+.purchase-heading span:not(.badge) {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.report-filters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.report-filters label {
+  min-width: 170px;
+}
+
+.report-kpis {
+  margin-bottom: 20px;
+}
+
+.report-export {
+  justify-content: flex-start;
+  margin: 16px 0;
+}
+
+.section-title {
+  margin: 22px 0 12px;
+  font-size: 18px;
+}
+
+.permission-list {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .operation-line {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .operation-line label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .operations-actions {
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .purchase-card {
+    padding: 12px;
+  }
+
+  .purchase-heading {
+    flex-direction: column;
+  }
+
+  .report-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .report-filters label {
+    width: 100%;
+  }
+}
+
+@media print {
+  .sidebar,
+  .header-actions,
+  .btn,
+  .report-filters,
+  .toast {
+    display: none !important;
+  }
+
+  .main-content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

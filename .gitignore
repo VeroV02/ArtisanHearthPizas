@@ -1,0 +1,25 @@
+# Local secrets and environment files
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+*.local
+
+# Local MCP configuration may contain machine-specific authentication settings
+/.mcp.json
+/.vscode/mcp.json
+
+# Dependencies, build output, and caches
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/.vite/
+**/coverage/
+*.log
+
+# Archived and duplicate project copies
+/AHPizas/
+/Copias/
+/Zips/
