@@ -71,7 +71,7 @@
     main.setAttribute('aria-busy', 'true')
     main.innerHTML = '<p role="status" class="card">Cargando sección…</p>'
     try {
-      const response = await fetch(routes[route])
+      const response = await fetch(routes[route], { cache: 'no-cache' })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const page = new DOMParser().parseFromString(await response.text(), 'text/html')
       if (requestId !== navigationId) return
