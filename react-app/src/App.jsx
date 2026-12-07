@@ -166,8 +166,8 @@ function Dashboard({ profile, onNavigate }) {
         </Table>}
       </Card>
       <Card className="col-12">
-        <CardHeading>Módulos pendientes de conexión</CardHeading>
-        <p className="card-subtext">No se muestran ventas, pedidos, productos ni compras de ejemplo como si fueran datos reales.</p>
+        <CardHeading>Operaciones disponibles</CardHeading>
+        <p className="card-subtext">Catálogo, inventario, proveedores, compras, ventas y reportes consultan datos reales de Supabase.</p>
         <Button onClick={() => onNavigate('ventas')}>Abrir ventas y menú</Button>
       </Card>
     </div>
@@ -365,7 +365,7 @@ function Inventory({ notify, openDialog, profile }) {
       <KpiCard className="col-4" label="Valor estimado del stock" value={loading ? '…' : error ? '—' : `Bs ${stockValue.toFixed(2)}`} note="Calculado con costo unitario" accent="var(--secondary)"/>
       <Card className="col-12">
         <CardHeading>Existencias</CardHeading>
-        <p className="card-subtext">Las altas registran su stock inicial de forma auditada. Compras y recepciones todavía no están conectadas.</p>
+        <p className="card-subtext">Las altas registran su stock inicial de forma auditada. Compras y recepciones actualizan existencias transaccionalmente.</p>
         <FilterBar value={query} onSearch={setQuery} items={categoriesForFilter} active={category} onSelect={setCategory} placeholder="Buscar ingrediente, categoría o proveedor…"/>
         {loading ? <p role="status">Cargando inventario…</p> : error ? <p className="cell-muted">Inventario no disponible por el error indicado arriba.</p> : <Table headings={['Ingrediente', 'Categoría', 'Existencias', 'Mínimo', 'Costo', 'Proveedor', 'Estado', 'Acciones']}>
           {filtered.map((item) => {

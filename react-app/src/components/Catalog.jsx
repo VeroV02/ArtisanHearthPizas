@@ -130,7 +130,7 @@ function Catalog({ notify, openDialog, profile }) {
     <header className="header-bar">
       <div>
         <h1 className="main-title">Menú y productos</h1>
-        <p className="main-subtitle">Productos, tamaños y recetas persistidos en Supabase. Los pedidos/ventas aún no están conectados.</p>
+        <p className="main-subtitle">Productos, tamaños y recetas persistidos en Supabase.</p>
       </div>
       {canManage && <div className="header-actions">
         <button className="btn btn-secondary" onClick={addCategory}>Nueva categoría</button>
@@ -257,7 +257,7 @@ function RecipeEditor({ variant, ingredients, initialCost, onClose, onSave }) {
         <span>Receta: {variant.nombre}</span>
         <button className="dialog-close" onClick={onClose} aria-label="Cerrar" disabled={saving}>×</button>
       </div>
-      <p className="card-subtext">Las cantidades se guardan en la unidad base de cada insumo. Aún no se descuentan por ventas.</p>
+      <p className="card-subtext">Las cantidades se guardan en la unidad base de cada insumo. Al confirmar una venta, el servidor registra el consumo y descuenta el stock.</p>
       <form onSubmit={submit}>
         {lines.map((line, index) => <div className="recipe-line" key={index}>
           <div className="form-group">

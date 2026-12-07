@@ -1212,7 +1212,7 @@
             if (stockError) throw new Error('El insumo se creó con stock cero; no se pudo registrar el stock inicial: ' + stockError.message);
           }
         } else {
-          const { data, error } = await db.rpc('crear_insumo', { p_nombre: nombre, p_categoria: values.categoria, p_unidad: unidad, p_stock_requerido: requerido, p_stock_inicial: inicial, p_costo_unitario: costo, p_proveedor: values.proveedor });
+          const { data, error } = await db.rpc('crear_insumo', { p_nombre: nombre, p_categoria: values.categoria, p_unidad: unidad, p_stock_minimo: requerido, p_stock_inicial: inicial, p_costo_unitario: costo, p_proveedor: values.proveedor });
           if (error || !data) throw new Error('No se pudo crear el insumo: ' + (error?.message || 'sin fila creada'));
         }
         cerrarModalNuevo();

@@ -495,7 +495,7 @@ export function OrderManagement({ profile, notify, openDialog }) {
             <option value="todos">Todos los estados</option><option value="confirmado">Confirmado</option><option value="preparando">Preparando</option><option value="listo">Listo</option><option value="anulado">Anulado</option>
           </select>
         </div>
-        {!visibleOrders.length ? <p className="cell-muted">{orders.length ? 'Sin resultados para el filtro.' : 'No hay pedidos registrados.'}.</p> :
+        {!visibleOrders.length ? <p className="cell-muted">{orders.length ? 'Sin resultados para el filtro.' : 'No hay pedidos registrados.'}</p> :
         <DataTable headings={['Fecha', 'Pedido', 'Productos', 'Subtotal', 'Descuento', 'Total', 'Estado', 'Acciones']}>
           {visibleOrders.map((order) => <tr key={order.id}>
             <td>{new Date(order.creado_en).toLocaleString()}</td><td className="cell-mono">{order.id.slice(0, 8)}</td>
@@ -520,8 +520,10 @@ function saveCsv(filename, headers, rows) {
   const link = document.createElement('a')
   link.href = url
   link.download = filename
+  document.body.append(link)
   link.click()
-  URL.revokeObjectURL(url)
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
 function todayString() {
