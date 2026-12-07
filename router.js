@@ -9,6 +9,7 @@
   const main = document.querySelector('main.main-content')
   const dashboardContent = main.innerHTML
   const navLinks = [...document.querySelectorAll('.nav-list a')]
+  let routeStyles = []
   let navigationId = 0
   const titles = {
     dashboard: 'Artisan Hearth - Dashboard de Gestión',
@@ -32,10 +33,27 @@
     })
   }
 
+  function clearRouteStyles() {
+    routeStyles.forEach((style) => style.remove())
+    routeStyles = []
+  }
+
+  function applyRouteStyles(page) {
+    clearRouteStyles()
+    page.querySelectorAll('style').forEach((source) => {
+      const style = document.createElement('style')
+      style.dataset.routeStyle = 'true'
+      style.textContent = source.textContent
+      document.head.append(style)
+      routeStyles.push(style)
+    })
+  }
+
   async function render() {
     const requestId = ++navigationId
     const route = currentRoute()
     if (!route) {
+      clearRouteStyles()
       document.title = 'Página no encontrada | Artisan Hearth'
       setActive('')
       main.innerHTML = '<section class="card"><h1 class="main-title">Página no encontrada</h1><p class="main-subtitle">La sección solicitada no existe.</p><a class="btn btn-primary" href="#/">Volver al panel</a></section>'
@@ -45,6 +63,7 @@
     setActive(route)
     document.title = titles[route]
     if (route === 'dashboard') {
+      clearRouteStyles()
       main.innerHTML = dashboardContent
       return
     }
@@ -58,7 +77,11 @@
       if (requestId !== navigationId) return
       const content = page.querySelector('main.main-content')
       if (!content) throw new Error('No se encontró el contenido de la sección')
+      applyRouteStyles(page)
       main.innerHTML = content.innerHTML
+      Array.from(page.body.children)
+        .filter((element) => element !== content && (element.matches('.modal-overlay') || element.matches('dialog')))
+        .forEach((element) => main.append(element.cloneNode(true)))
       page.querySelectorAll('script:not([src])').forEach((oldScript) => {
         const script = document.createElement('script')
         script.textContent = oldScript.textContent

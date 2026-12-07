@@ -941,34 +941,51 @@
       btnGuardar.innerText = "Guardar Ingrediente";
     }
 
-    // Guardar Ingrediente: crea el insumo (stock 0) y registra el stock inicial como movimiento
+    // Crear el insumo y su stock inicial de forma atómica en Supabase.
     async function guardarIngrediente(event) {
       event.preventDefault();
-      if (!db || !puedeEscribirInsumos()) return alert('No tienes permiso para crear insumos.');
+      if (!db) return alert('Supabase no está conectado.');
+      if (!puedeAjustar()) return alert('No tienes permiso para crear insumos.');
       const btnGuardar = document.getElementById('btnGuardar');
       btnGuardar.disabled = true; btnGuardar.innerText = 'Guardando...';
+      try {
+        const nombre = document.getElementById('nombreIngrediente').value.trim();
+        const categoria = document.getElementById('categoriaIngrediente').value;
+        const stockMatch = document.getElementById('stockActual').value.trim().match(/^([\d]+(?:[.,][\d]+)?)\s*(.*)$/);
+        const stockInicial = stockMatch ? Number(stockMatch[1].replace(',', '.')) : NaN;
+        const unidad = stockMatch ? stockMatch[2].trim() : '';
+        const stockMinimo = Number(document.getElementById('stockMinimo').value);
+        const costoText = document.getElementById('costoUnidad').value;
+        const costoMatch = costoText.match(/[\d]+(?:[.,][\d]+)?/);
+        const costo = costoMatch ? Number(costoMatch[0].replace(',', '.')) : NaN;
+        const proveedor = document.getElementById('proveedor').value.trim();
 
-      const stockTxt = document.getElementById('stockActual').value.trim();
-      const m = stockTxt.match(/^\s*([\d.]+)\s*(.*)$/);
-      if (!m) { btnGuardar.disabled = false; btnGuardar.innerText = 'Guardar Ingrediente'; return alert('Stock inválido. Ej.: 15 kg'); }
-      const costo = document.getElementById('costoUnidad').value.match(/[\d.]+/);
+        if (!nombre || nombre.length > 120 || !categoria || !unidad || unidad.length > 20 ||
+          !Number.isFinite(stockInicial) || stockInicial < 0 ||
+          !Number.isFinite(stockMinimo) || stockMinimo < 0 ||
+          !Number.isFinite(costo) || costo < 0) {
+          throw new Error('Revisa el nombre, la unidad, las cantidades y el costo.');
+        }
 
-      const { data, error } = await db.from('insumos').insert({
-        nombre: document.getElementById('nombreIngrediente').value.trim(),
-        categoria: document.getElementById('categoriaIngrediente').value,
-        unidad: m[2] || 'unidades',
-        stock_minimo: parseFloat(document.getElementById('stockMinimo').value),
-        costo_unitario: costo ? parseFloat(costo[0]) : null,
-        proveedor: document.getElementById('proveedor').value.trim()
-      }).select('id').single();
-      if (error) { btnGuardar.disabled = false; btnGuardar.innerText = 'Guardar Ingrediente'; return alert('No se pudo guardar: ' + error.message); }
+        const { data, error } = await db.rpc('crear_insumo', {
+          p_nombre: nombre,
+          p_categoria: categoria,
+          p_unidad: unidad,
+          p_stock_minimo: stockMinimo,
+          p_stock_inicial: stockInicial,
+          p_costo_unitario: costo,
+          p_proveedor: proveedor || null,
+        });
+        if (error || !data) throw new Error(error?.message || 'Supabase no confirmó el registro.');
 
-      if (parseFloat(m[1]) > 0 && puedeAjustar()) {
-        const r = await db.rpc('ajustar_stock', { p_insumo_id: data.id, p_nueva_cantidad: parseFloat(m[1]), p_motivo: 'Stock inicial' });
-        if (r.error) alert('Insumo creado, pero el stock inicial fue rechazado: ' + r.error.message);
+        cerrarModalNuevo();
+        await cargarInsumos();
+      } catch (error) {
+        alert('No se pudo guardar el ingrediente: ' + error.message);
+      } finally {
+        btnGuardar.disabled = false;
+        btnGuardar.innerText = 'Guardar Ingrediente';
       }
-      cerrarModalNuevo();
-      await cargarInsumos();
     }
 
     // Pedir Insumo desde la tabla
